@@ -37,12 +37,27 @@ class CorsTest extends TestCase
 
     public function test_daftar_origin_dibaca_dari_env_dipisah_koma(): void
     {
-        putenv('CORS_ALLOWED_ORIGINS=https://a.example.com, https://b.example.com');
+        $kunci = 'CORS_ALLOWED_ORIGINS';
+        $nilai = 'https://a.example.com, https://b.example.com';
+        $lama = [getenv($kunci), $_ENV[$kunci] ?? null, $_SERVER[$kunci] ?? null];
+        putenv("{$kunci}={$nilai}");
+        $_ENV[$kunci] = $nilai;
+        $_SERVER[$kunci] = $nilai;
 
         try {
             $config = require base_path('config/cors.php');
         } finally {
-            putenv('CORS_ALLOWED_ORIGINS');
+            $lama[0] === false ? putenv($kunci) : putenv("{$kunci}={$lama[0]}");
+            if ($lama[1] === null) {
+                unset($_ENV[$kunci]);
+            } else {
+                $_ENV[$kunci] = $lama[1];
+            }
+            if ($lama[2] === null) {
+                unset($_SERVER[$kunci]);
+            } else {
+                $_SERVER[$kunci] = $lama[2];
+            }
         }
 
         $this->assertSame(['https://a.example.com', 'https://b.example.com'], $config['allowed_origins']);

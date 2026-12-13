@@ -24,7 +24,7 @@ export function TombolTema() {
             gantiTema(nilai);
             setTema(nilai);
           }}
-          className="sentuh flex size-8 cursor-pointer items-center justify-center rounded text-muted transition-colors duration-150 ease-out hover:bg-surface-2 aria-pressed:bg-accent aria-pressed:text-accent-fg"
+          className="sentuh flex size-8 cursor-pointer items-center justify-center rounded-md text-muted transition-colors duration-150 ease-out hover:bg-surface-2 aria-pressed:bg-accent aria-pressed:text-accent-fg"
         >
           <Ikon className="size-4" aria-hidden="true" />
         </button>

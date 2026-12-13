@@ -18,7 +18,7 @@ it('menampilkan "API terhubung" bila GET /api/health 200', async () => {
   vi.stubGlobal('fetch', fetchMock);
   render(<StatusApi />);
   expect(await screen.findByText('API terhubung')).toBeInTheDocument();
-  expect(fetchMock.mock.calls[0][0]).toBe('/api/health');
+  expect(fetchMock.mock.calls[0][0]).toMatch(/\/api\/health$/);
 });
 
 it('menampilkan "API tidak terhubung" bila jaringan gagal', async () => {

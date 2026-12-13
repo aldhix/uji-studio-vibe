@@ -7,7 +7,7 @@
 //   Browser dipasang owner: docs/kit/KIT-GUIDE.md bagian 5 "Test UI otomatis".
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = Number(process.env.E2E_PORT ?? 5199); // beda dari port dev owner (5173) agar tidak bentrok
+const PORT = 5299; // khusus project ini: beda dari port dev (5173) dan dari project lain di VPS (5199)
 
 export default defineConfig({
   testDir: './e2e',
