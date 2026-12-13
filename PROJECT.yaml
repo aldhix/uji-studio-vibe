@@ -39,7 +39,7 @@ apps:
     commands:
       install: npm ci
       test: npm test
-      dev: npm run dev
+      dev: npm run dev -- --host 127.0.0.1 --port 5173
       typecheck: npx tsc --noEmit
       build: npm run build
       lint: npm run lint
