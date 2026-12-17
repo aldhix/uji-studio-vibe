@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Product;
+use Illuminate\Pagination\LengthAwarePaginator;
+
+class ProductService
+{
+    public const PER_PAGE_OPTIONS = [10, 25, 50];
+
+    public const DEFAULT_PER_PAGE = 10;
+
+    /** @return LengthAwarePaginator<int, Product> */
+    public function paginate(int $page = 1, int $perPage = self::DEFAULT_PER_PAGE): LengthAwarePaginator
+    {
+        return Product::query()
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate($perPage, ['*'], 'page', $page);
+    }
+}
