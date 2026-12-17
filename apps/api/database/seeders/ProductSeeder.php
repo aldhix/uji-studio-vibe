@@ -58,7 +58,7 @@ class ProductSeeder extends Seeder
 
     private function salinFoto(): void
     {
-        $disk = Storage::disk('public');
+        $disk = Storage::disk();
 
         for ($n = 1; $n <= self::FOTO_JUMLAH; $n++) {
             $tujuan = "products/contoh-$n.jpg";

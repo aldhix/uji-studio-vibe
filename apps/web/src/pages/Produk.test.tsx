@@ -145,6 +145,23 @@ describe('Produk: pagination', () => {
     expect(screen.getByRole('button', { name: 'Halaman 1' })).toHaveAttribute('aria-current', 'page');
   });
 
+  it('saat memuat: kontrol halaman tetap ada, fokus tidak hilang, nomor aktif = yang diminta', async () => {
+    jawabOtomatis();
+    const user = userEvent.setup();
+    render(<Produk />);
+    await screen.findByText('Produk contoh 60');
+    fetchMock.mockImplementation(() => new Promise<Response>(() => {}));
+    const berikutnya = screen.getByRole('button', { name: 'Berikutnya' });
+    await user.click(berikutnya);
+    expect(screen.getByLabelText('Memuat daftar produk').children).toHaveLength(10);
+    expect(berikutnya).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Halaman 2' })).toHaveAttribute('aria-current', 'page');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Per halaman' }), '25');
+    expect(screen.getByLabelText('Memuat daftar produk').children).toHaveLength(25);
+    expect(screen.getByRole('button', { name: 'Halaman 3' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Halaman 6' })).not.toBeInTheDocument();
+  });
+
   it('halaman di luar batas (data kosong, total > 0) → pindah ke last_page', async () => {
     const user = userEvent.setup();
     jawabOtomatis();

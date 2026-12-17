@@ -11,6 +11,12 @@ class ProductIndexTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['filesystems.default' => 'public']);
+    }
+
     public function test_daftar_kosong_mengembalikan_meta_bawaan(): void
     {
         $this->getJson('/api/products')
@@ -37,7 +43,7 @@ class ProductIndexTest extends TestCase
                     'name' => 'Kopi',
                     'price' => '45000.00',
                     'stock' => 12,
-                    'photo_url' => Storage::disk('public')->url('products/a.jpg'),
+                    'photo_url' => url('/storage/products/a.jpg'),
                 ]],
                 'meta' => ['current_page' => 1, 'last_page' => 1, 'per_page' => 10, 'total' => 1],
             ]);
@@ -97,6 +103,53 @@ class ProductIndexTest extends TestCase
             ->assertJsonPath('data', [])
             ->assertJsonPath('meta.current_page', 999)
             ->assertJsonPath('meta.total', 3);
+    }
+
+    public function test_halaman_sangat_besar_tetap_data_kosong(): void
+    {
+        Product::factory()->count(3)->create();
+
+        foreach (['1000000000000000000', (string) PHP_INT_MAX] as $page) {
+            $this->getJson('/api/products?page='.$page)
+                ->assertOk()
+                ->assertJsonPath('data', [])
+                ->assertJsonPath('meta.total', 3);
+        }
+    }
+
+    public function test_photo_url_mengikuti_disk_bawaan(): void
+    {
+        config(['filesystems.default' => 'foto', 'filesystems.disks.foto' => [
+            'driver' => 'local', 'root' => storage_path('framework/testing'), 'url' => 'https://foto.test',
+        ]]);
+        Product::factory()->create(['photo_path' => 'products/a.jpg']);
+
+        $this->getJson('/api/products')->assertJsonPath('data.0.photo_url', 'https://foto.test/products/a.jpg');
+    }
+
+    public function test_photo_url_tetap_absolut_bila_app_url_kosong(): void
+    {
+        config(['filesystems.default' => 'foto', 'filesystems.disks.foto' => [
+            'driver' => 'local', 'root' => storage_path('framework/testing'), 'url' => '/storage',
+        ]]);
+        Product::factory()->create(['photo_path' => 'products/a.jpg']);
+
+        $this->getJson('http://api.test/api/products')
+            ->assertJsonPath('data.0.photo_url', 'http://api.test/storage/products/a.jpg');
+    }
+
+    public function test_error_api_selalu_json_tanpa_header_accept(): void
+    {
+        $this->get('/api/products?per_page=20')
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'Jumlah per halaman harus 10, 25, atau 50.');
+    }
+
+    public function test_dua_isian_salah_pesan_tetap_bahasa_indonesia(): void
+    {
+        $this->getJson('/api/products?page=0&per_page=20')
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'Nomor halaman minimal 1.');
     }
 
     public function test_per_page_tidak_valid_422(): void

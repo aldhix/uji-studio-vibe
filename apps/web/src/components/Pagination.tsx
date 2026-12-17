@@ -37,7 +37,7 @@ export function Pagination({ meta, perPage, onPage, onPerPage }: Props) {
           <select
             value={perPage}
             onChange={(e) => onPerPage(Number(e.target.value) as PerPage)}
-            className="h-8 rounded-md border border-line bg-surface px-2 text-sm text-fg focus-visible:ring-2 focus-visible:ring-accent"
+            className="h-8 pointer-coarse:h-11 rounded-md border border-line bg-surface px-2 text-sm text-fg focus-visible:ring-2 focus-visible:ring-accent"
           >
             {PILIHAN_PER_HALAMAN.map((n) => (
               <option key={n} value={n}>{n}</option>

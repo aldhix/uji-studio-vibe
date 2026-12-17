@@ -44,10 +44,10 @@ export function DaftarProduk({ produk }: { produk: Product[] }) {
   );
 }
 
-export function DaftarProdukSkeleton() {
+export function DaftarProdukSkeleton({ jumlah }: { jumlah: number }) {
   return (
     <div aria-busy="true" aria-label="Memuat daftar produk" className="divide-y divide-line">
-      {Array.from({ length: 8 }, (_, i) => (
+      {Array.from({ length: jumlah }, (_, i) => (
         <div key={i} className="flex items-center gap-3 px-4 py-3 md:py-2">
           <Skeleton className="size-10 shrink-0" />
           <div className="min-w-0 flex-1 space-y-1.5">

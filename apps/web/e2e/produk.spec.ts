@@ -89,22 +89,26 @@ test('halaman di luar batas → pindah ke halaman terakhir', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Halaman 3' })).toHaveAttribute('aria-current', 'page');
 });
 
-test('balasan lama datang terakhir tidak menimpa yang baru', async ({ page }) => {
-  // Halaman 2 dijawab lambat; per halaman diganti dulu (balasan baru), lalu balasan lama datang.
+test('klik beruntun: balasan lama datang terakhir tidak menimpa yang baru', async ({ page }) => {
   let lepasLama: () => void = () => {};
   const lama = new Promise<void>((r) => (lepasLama = r));
+  let lamaSelesai: () => void = () => {};
+  const selesai = new Promise<void>((r) => (lamaSelesai = r));
   await page.route(URL_API, async (route) => {
     const { page: p, perPage } = query(route.request().url());
-    if (p === 2 && perPage === 10) await lama;
+    if (p === 2) await lama;
     await route.fulfill({ json: bikinRespons(p, perPage) }).catch(() => {});
+    if (p === 2) lamaSelesai();
   });
   await page.goto('/');
   await expect(page.getByText('Produk contoh 60')).toBeVisible();
   await page.getByRole('button', { name: 'Halaman 2' }).click();
   await expect(page.getByLabel('Memuat daftar produk')).toBeVisible();
-  // Saat memuat, kontrol disembunyikan: pindah lewat muat ulang halaman tidak relevan; cukup pastikan
-  // balasan lama yang datang belakangan tidak mengubah tampilan.
+  await page.getByRole('button', { name: 'Halaman 3' }).click();
+  await expect(page.getByText('Produk contoh 40')).toBeVisible();
   lepasLama();
-  await expect(page.getByText('Produk contoh 50')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Halaman 2' })).toHaveAttribute('aria-current', 'page');
+  await selesai;
+  await page.waitForTimeout(200); // beri waktu bila balasan lama keliru dipakai
+  await expect(page.getByText('Produk contoh 40')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Halaman 3' })).toHaveAttribute('aria-current', 'page');
 });

@@ -12,6 +12,12 @@ class ProductSeederTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['filesystems.default' => 'public']);
+    }
+
     public function test_seeder_membuat_60_produk_dengan_kode_berurutan(): void
     {
         Storage::fake('public');

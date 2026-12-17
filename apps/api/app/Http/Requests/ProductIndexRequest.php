@@ -8,6 +8,8 @@ use Illuminate\Validation\Rule;
 
 class ProductIndexRequest extends FormRequest
 {
+    protected $stopOnFirstFailure = true;
+
     public function authorize(): bool
     {
         return true;

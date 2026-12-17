@@ -45,3 +45,9 @@ Error:
 - 500 `{ "message": "Server Error" }` → web: "Daftar produk gagal dimuat." + "Coba lagi" (sama untuk jaringan putus).
 
 Tabel `products`: `id`, `code` (unik), `name`, `description` (null), `price` decimal(12,2), `stock` unsigned int, `photo_path` (null), `created_at`, `updated_at`; indeks `(created_at, id)`.
+
+## Catatan review
+- WAJIB, diperbaiki: kontrol halaman tetap tampil saat memuat/gagal; test UI klik beruntun; foto memakai disk bawaan (`FILESYSTEM_DISK`).
+- SARAN, diperbaiki: area sentuh HP, pesan 422 tanpa bahasa Inggris (hanya kesalahan pertama), nomor halaman sangat besar.
+- Ditunda ke F04: bucket foto di Laravel Cloud + paket `league/flysystem-aws-s3-v3` (langkah di `docs/DEPLOYMENT.md`).
+- WAJIB, diperbaiki (uji API asli): `photo_url` selalu alamat lengkap; error `/api/*` selalu JSON.

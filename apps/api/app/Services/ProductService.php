@@ -14,6 +14,9 @@ class ProductService
     /** @return LengthAwarePaginator<int, Product> */
     public function paginate(int $page = 1, int $perPage = self::DEFAULT_PER_PAGE): LengthAwarePaginator
     {
+        // Cegah offset melebihi batas integer pada nomor halaman yang sangat besar.
+        $page = min($page, intdiv(PHP_INT_MAX, $perPage));
+
         return Product::query()
             ->orderByDesc('created_at')
             ->orderByDesc('id')

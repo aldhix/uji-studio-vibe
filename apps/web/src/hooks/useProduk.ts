@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { ambilProduk } from '../api';
 import type { PageMeta, PerPage, Product } from '../types/api';
 
-type Hasil = { key: string; status: 'ok'; data: Product[]; meta: PageMeta } | { key: string; status: 'gagal' };
+/** `total` terakhir tetap disimpan saat gagal agar kontrol halaman tidak hilang. */
+type Hasil = { key: string; status: 'ok' | 'gagal'; data: Product[]; total: number | null };
 
 export type StatusProduk = 'memuat' | 'ok' | 'gagal';
 
@@ -24,10 +25,10 @@ export function useProduk() {
           setPage(res.meta.last_page);
           return;
         }
-        setHasil({ key, status: 'ok', data: res.data, meta: res.meta });
+        setHasil({ key, status: 'ok', data: res.data, total: res.meta.total });
       })
       .catch(() => {
-        if (!ctl.signal.aborted) setHasil({ key, status: 'gagal' });
+        if (!ctl.signal.aborted) setHasil((lama) => ({ key, status: 'gagal', data: [], total: lama?.total ?? null }));
       });
     return () => ctl.abort();
   }, [page, perPage, key]);
@@ -40,11 +41,16 @@ export function useProduk() {
 
   const terkini = hasil && hasil.key === key ? hasil : null;
   const status: StatusProduk = terkini ? terkini.status : 'memuat';
+  const total = hasil?.total ?? null;
+  // Memakai halaman yang diminta, jadi nomor aktif langsung berubah saat masih memuat.
+  const meta: PageMeta | null =
+    total === null
+      ? null
+      : { current_page: page, last_page: Math.max(1, Math.ceil(total / perPage)), per_page: perPage, total };
   return {
     status,
-    data: terkini?.status === 'ok' ? terkini.data : [],
-    meta: terkini?.status === 'ok' ? terkini.meta : null,
-    page,
+    data: terkini?.data ?? [],
+    meta,
     perPage,
     setPage,
     setPerPage,
