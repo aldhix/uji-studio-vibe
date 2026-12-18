@@ -7,7 +7,7 @@ Daftar fitur dari analisis PRD/ide. Diisi Claude, satu baris per fitur, urut pri
 | No | Fitur | Estimasi | Status | Branch |
 |---|---|---|---|---|
 | F00 | Setup project: `api` Laravel + MySQL, `web` React + Vite + TypeScript + Tailwind (tema), Playwright, topologi deploy | ±45 menit | staging | feat/F00-setup |
-| F01 | MVP: Daftar produk — tabel + thumbnail, skeleton, empty state, pagination server (10/25/50), total data; seeder data contoh | ±60 menit | belum | |
+| F01 | MVP: Daftar produk — tabel + thumbnail, skeleton, empty state, pagination server (10/25/50), total data; seeder data contoh | ±60 menit | staging | feat/F01-daftar-produk |
 | F02 | MVP: Pencarian nama/kode produk (dinamis, pesan "tidak ditemukan") | ±30 menit | belum | |
 | F03 | MVP: Detail produk (modal) | ±25 menit | belum | |
 | F04 | MVP: Tambah produk + upload foto (preview, JPG/PNG/WebP ≤ 2 MB), validasi form, toast | ±60 menit | belum | |

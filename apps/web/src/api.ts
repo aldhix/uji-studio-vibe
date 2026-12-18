@@ -1,10 +1,12 @@
 import { config } from './config';
-import type { HealthResponse } from './types/api';
+import type { PerPage, ProductListResponse } from './types/api';
 
-export async function cekKesehatan(signal?: AbortSignal): Promise<HealthResponse> {
-  const res = await fetch(`${config.apiUrl}/api/health`, { signal, headers: { Accept: 'application/json' } });
+export async function ambilProduk(page: number, perPage: PerPage, signal?: AbortSignal): Promise<ProductListResponse> {
+  const query = new URLSearchParams({ page: String(page), per_page: String(perPage) });
+  const res = await fetch(`${config.apiUrl}/api/products?${query.toString()}`, {
+    signal,
+    headers: { Accept: 'application/json' },
+  });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = (await res.json()) as HealthResponse;
-  if (data.status !== 'ok') throw new Error('Respons tidak dikenal');
-  return data;
+  return (await res.json()) as ProductListResponse;
 }
